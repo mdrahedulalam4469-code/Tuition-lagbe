@@ -1,0 +1,18 @@
+{
+  "name": "Tuition লাগবে",
+  "short_name": "Tuition লাগবে",
+  "description": "আপনার এলাকার বিশ্বস্ত টিউশন প্ল্যাটফর্ম",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4f7fb",
+  "theme_color": "#2563eb",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3976/3976625.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
