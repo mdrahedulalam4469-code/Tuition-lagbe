@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Tuition লাগবে" />
+  <title>Tuition লাগবে — পূর্ণাঙ্গ টিউশন প্ল্যাটফর্ম</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Hind Siliguri', 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f4f7fb;
+    }
+    .brand-en { font-family: 'Inter', system-ui, sans-serif; }
+    .fade-in { animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast-enter { animation: toastSlide 0.22s ease-out; }
+    @keyframes toastSlide {
+      from { opacity: 0; transform: translate(-50%, 14px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="min-h-screen text-slate-800 antialiased flex flex-col">
+
+  <!-- Top Navbar -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+      <button type="button" id="brandBtn" class="flex items-center gap-2.5 text-left focus:outline-none">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+          </svg>
+        </div>
+        <div>
+          <div class="text-xl font-bold leading-tight tracking-tight">
+            <span class="brand-en text-blue-700">Tuition</span>
+            <span class="text-emerald-600">লাগবে</span>
+          </div>
+          <p class="text-[11px] text-slate-500 leading-none">আপনার এলাকার বিশ্বস্ত টিউশন প্ল্যাটফর্ম</p>
+        </div>
+      </button>
+
+      <div id="navUserControls" class="hidden flex items-center gap-1.5 sm:gap-2">
+        <div class="hidden md:flex flex-col text-right mr-1">
+          <span id="navUserName" class="text-sm font-semibold text-slate-700 leading-tight"></span>
+          <span id="navUserPhone" class="text-[11px] text-slate-500 leading-tight brand-en"></span>
+        </div>
+        <button type="button" id="navHomeBtn" class="px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">হোম</button>
+        <button type="button" id="navAdminBtn" class="px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition relative">
+          অ্যাডমিন
+          <span id="navPendingBadge" class="hidden absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+        </button>
+        <button type="button" id="logoutBtn" class="px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 transition">লগআউট</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+
+    <!-- VIEW 1: LOGIN + OTP -->
+    <section id="loginView" class="fade-in max-w-md mx-auto mt-3 sm:mt-6">
+      <div class="bg-white rounded-2xl shadow-lg shadow-slate-200/70 border border-slate-100 overflow-hidden">
+        <div class="bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-700 px-6 py-7 text-white text-center">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-medium mb-3">
+            নিরাপদ • যাচাইকৃত • এলাকাভিত্তিক
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-bold">
+            <span class="brand-en">Tuition</span> <span class="text-emerald-300">লাগবে</span>-তে স্বাগতম
+          </h1>
+          <p class="text-blue-100 text-sm mt-1.5">
+            নাম ও মোবাইল নম্বর দিয়ে লগইন করুন—ডেমো OTP দিয়ে সহজেই ভেরিফাই করা যাবে।
+          </p>
+        </div>
+
+        <!-- Step 1: Name & Phone -->
+        <form id="loginForm" class="p-6 space-y-4">
+          <div>
+            <label for="loginName" class="block text-sm font-semibold text-slate-700 mb-1.5">আপনার পুরো নাম</label>
+            <input type="text" id="loginName" required placeholder="যেমন: মো. রাশেদ হাসান" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none text-sm" />
+          </div>
+          <div>
+            <label for="loginPhone" class="block text-sm font-semibold text-slate-700 mb-1.5">মোবাইল নম্বর</label>
+            <input type="tel" id="loginPhone" required placeholder="01XXXXXXXXX" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none text-sm brand-en" />
+          </div>
+          <p id="loginError" class="hidden text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></p>
+          <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-sm transition">
+            OTP কোড পাঠান →
+          </button>
+        </form>
+
+        <!-- Step 2: Demo OTP Verify -->
+        <form id="otpForm" class="hidden p-6 space-y-4">
+          <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 text-center">
+            <p class="text-xs text-blue-800">ডেমো ভেরিফিকেশন কোড পাঠানো হয়েছে (<span id="otpTargetPhone" class="font-bold brand-en"></span>)</p>
+            <p class="text-lg font-bold text-blue-700 tracking-widest mt-1 brand-en" id="demoOtpHint">1234</p>
+          </div>
+          <div>
+            <label for="otpInput" class="block text-sm font-semibold text-slate-700 mb-1.5">৪ ডিজিটের OTP কোড লিখুন</label>
+            <input type="text" id="otpInput" maxlength="4" required placeholder="----" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-center text-lg tracking-widest brand-en focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none" />
+          </div>
+          <p id="otpError" class="hidden text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></p>
+          <div class="flex gap-2">
+            <button type="button" id="backToLoginBtn" class="px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">ফিরে যান</button>
+            <button type="submit" class="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition">ভেরিফাই ও প্রবেশ করুন</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- VIEW 2: ROLE HUB -->
+    <section id="roleView" class="hidden fade-in max-w-4xl mx-auto mt-2">
+      <div class="text-center mb-7">
+        <p class="text-sm font-medium text-blue-600 mb-1">হ্যালো, <span id="greetingName" class="font-bold"></span>!</p>
+        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">আপনার আজ কী প্রয়োজন?</h2>
+        <p class="text-slate-500 text-sm mt-1">টিচার খোঁজা, টিউশন করানো কিংবা অ্যাডমিন কন্ট্রোল—সব এক জায়গায়</p>
+      </div>
+
+      <div id="roleGrid" class="grid sm:grid-cols-2 gap-4">
+        <button type="button" id="chooseStudentBtn" class="group text-left bg-white p-6 rounded-2xl border-2 border-slate-200 hover:border-blue-500 hover:shadow-md transition flex flex-col justify-between gap-4">
+          <div>
+            <div class="w-12 h-12 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center mb-4">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" /></svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">আমার টিচার লাগবে</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">ক্লাস, বিভাগ, যোগ্যতা ও এলাকা অনুযায়ী যাচাইকৃত টিচার খুঁজুন অথবা টিউশন পোস্ট দিন।</p>
+          </div>
+          <span class="text-sm font-semibold text-blue-600 group-hover:translate-x-1 transition">প্রবেশ করুন →</span>
+        </button>
+
+        <button type="button" id="chooseTeacherBtn" class="group text-left bg-white p-6 rounded-2xl border-2 border-slate-200 hover:border-emerald-500 hover:shadow-md transition flex flex-col justify-between gap-4">
+          <div>
+            <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-4">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">আমি টিউশন করাতে চাই</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">শিক্ষক হিসেবে নিবন্ধন করুন এবং অভিভাবকদের দেওয়া টিউশন পোস্টগুলোতে সরাসরি কল করুন।</p>
+          </div>
+          <span class="text-sm font-semibold text-emerald-600 group-hover:translate-x-1 transition">প্রবেশ করুন →</span>
+        </button>
+
+        <button type="button" id="chooseAdminBtn" class="group text-left bg-white p-6 rounded-2xl border-2 border-slate-200 hover:border-indigo-500 hover:shadow-md transition flex flex-col justify-between gap-4">
+          <div>
+            <div class="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center mb-4">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">অ্যাডমিন প্যানেল</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">নতুন শিক্ষক অনুমোদন (Approve), ভেরিফায়েড ব্যাজ ও ইউজার রিপোর্ট পরিচালনা করুন।</p>
+          </div>
+          <span class="text-sm font-semibold text-indigo-600 group-hover:translate-x-1 transition">ম্যানেজ করুন →</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW 3: STUDENT / PARENT -->
+    <section id="studentView" class="hidden fade-in space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900">শিক্ষক খুঁজুন</h2>
+          <p class="text-sm text-slate-500">শুধুমাত্র অ্যাডমিন-অনুমোদিত শিক্ষকরা এখানে প্রদর্শিত হচ্ছেন</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="tabFindTeachers" class="px-4 py-2 text-xs font-semibold rounded-xl bg-blue-600 text-white transition">শিক্ষক তালিকা</button>
+          <button type="button" id="tabPostRequest" class="px-4 py-2 text-xs font-semibold rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition">+ টিউশন পোস্ট দিন</button>
+          <button type="button" id="tabSavedTeachers" class="px-4 py-2 text-xs font-semibold rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition">সেভ করা (<span id="savedCountBadge">0</span>)</button>
+        </div>
+      </div>
+
+      <!-- Sub-panel: Teacher List + Filters -->
+      <div id="studentListPanel" class="space-y-4">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div>
+              <label for="filterClass" class="block text-xs font-semibold text-slate-600 mb-1">ক্লাস / শ্রেণি</label>
+              <select id="filterClass" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-blue-500">
+                <option value="all">সকল ক্লাস</option>
+                <option value="Class 1-5">১ম - ৫ম শ্রেণি</option>
+                <option value="Class 6-8">৬ষ্ঠ - ৮ম শ্রেণি</option>
+                <option value="SSC">এসএসসি (৯ম - ১০ম)</option>
+                <option value="HSC">এইচএসসি (১১শ - ১২শ)</option>
+                <option value="Admission">বিশ্ববিদ্যালয় ভর্তি</option>
+              </select>
+            </div>
+            <div>
+              <label for="filterGroup" class="block text-xs font-semibold text-slate-600 mb-1">বিভাগ</label>
+              <select id="filterGroup" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-blue-500">
+                <option value="all">সকল বিভাগ</option>
+                <option value="বিজ্ঞান">বিজ্ঞান (Science)</option>
+                <option value="মানবিক">মানবিক (Arts)</option>
+                <option value="ব্যবসায় শিক্ষা">ব্যবসায় শিক্ষা (Commerce)</option>
+                <option value="সাধারণ">সাধারণ (General)</option>
+              </select>
+            </div>
+            <div>
+              <label for="filterQual" class="block text-xs font-semibold text-slate-600 mb-1">শিক্ষকের যোগ্যতা</label>
+              <select id="filterQual" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-blue-500">
+                <option value="all">যেকোনো যোগ্যতা</option>
+                <option value="কলেজ">কলেজ ছাত্র/ছাত্রী</option>
+                <option value="বিশ্ববিদ্যালয়">বিশ্ববিদ্যালয় ছাত্র/ছাত্রী</option>
+                <option value="স্নাতক/মাস্টার্স">স্নাতক / মাস্টার্স</option>
+                <option value="অভিজ্ঞ শিক্ষক">অভিজ্ঞ পেশাদার শিক্ষক</option>
+              </select>
+            </div>
+            <div>
+              <label for="filterArea" class="block text-xs font-semibold text-slate-600 mb-1">এলাকা</label>
+              <select id="filterArea" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-blue-500">
+                <option value="all">সকল এলাকা</option>
+                <option value="ভাটিয়ারী">ভাটিয়ারী</option>
+                <option value="সীতাকুণ্ড">সীতাকুণ্ড</option>
+                <option value="ফৌজদারহাট">ফৌজদারহাট</option>
+                <option value="সিটি গেট">সিটি গেট</option>
+                <option value="আগ্রাবাদ">আগ্রাবাদ</option>
+              </select>
+            </div>
+            <div>
+              <label for="filterGender" class="block text-xs font-semibold text-slate-600 mb-1">শিক্ষকের ধরন (Gender)</label>
+              <select id="filterGender" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-blue-500">
+                <option value="all">যেকোনো</option>
+                <option value="পুরুষ">পুরুষ শিক্ষক</option>
+                <option value="মহিলা">মহিলা শিক্ষিকা</option>
+              </select>
+            </div>
+            <div>
+              <label for="filterMode" class="block text-xs font-semibold text-slate-600 mb-1">পড়ানোর মাধ্যম</label>
+              <select id="filterMode" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-blue-500">
+                <option value="all">বাসায় / অনলাইন</option>
+                <option value="বাসায়">শুধু বাসায়</option>
+                <option value="অনলাইন">শুধু অনলাইন</option>
+                <option value="উভয়">বাসায় ও অনলাইন উভয়ই</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2 pt-1">
+            <input type="text" id="searchInput" placeholder="বিষয় বা শিক্ষকের নাম লিখে খুঁজুন (যেমন: গণিত, ইংরেজি)..." class="flex-1 px-4 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-500" />
+            <button type="button" id="resetFiltersBtn" class="px-4 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 transition">রিসেট</button>
+          </div>
+        </div>
+
+        <p class="text-sm font-medium text-slate-600">পাওয়া গেছে <span id="resultCount" class="font-bold text-blue-700">0</span> জন শিক্ষক</p>
+        <div id="teacherGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+        <div id="emptyState" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
+          <p class="text-base font-bold text-slate-700">কোনো শিক্ষক পাওয়া যায়নি</p>
+          <p class="text-xs text-slate-500 mt-1">ফিল্টার পরিবর্তন করুন অথবা সব শিক্ষক দেখুন।</p>
+          <button type="button" id="emptyResetBtn" class="mt-4 px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold">সব শিক্ষক দেখুন</button>
+        </div>
+      </div>
+
+      <!-- Sub-panel: Post a Tuition Request -->
+      <div id="studentPostPanel" class="hidden max-w-2xl">
+        <form id="tuitionPostForm" class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">টিউশন চাহিদা পোস্ট করুন</h3>
+            <p class="text-xs text-slate-500">টিচাররা আপনার পোস্ট দেখে সরাসরি যোগাযোগ করতে পারবেন।</p>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label for="pClass" class="block text-xs font-semibold text-slate-700 mb-1">ক্লাস *</label>
+              <select id="pClass" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+                <option value="Class 1-5">১ম - ৫ম শ্রেণি</option>
+                <option value="Class 6-8">৬ষ্ঠ - ৮ম শ্রেণি</option>
+                <option value="SSC" selected>এসএসসি (৯ম - ১০ম)</option>
+                <option value="HSC">এইচএসসি (১১শ - ১২শ)</option>
+                <option value="Admission">বিশ্ববিদ্যালয় ভর্তি</option>
+              </select>
+            </div>
+            <div>
+              <label for="pGroup" class="block text-xs font-semibold text-slate-700 mb-1">বিভাগ *</label>
+              <select id="pGroup" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+                <option value="বিজ্ঞান">বিজ্ঞান</option>
+                <option value="মানবিক">মানবিক</option>
+                <option value="ব্যবসায় শিক্ষা">ব্যবসায় শিক্ষা</option>
+                <option value="সাধারণ">সাধারণ</option>
+              </select>
+            </div>
+            <div>
+              <label for="pArea" class="block text-xs font-semibold text-slate-700 mb-1">এলাকা *</label>
+              <select id="pArea" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+                <option value="ভাটিয়ারী">ভাটিয়ারী</option>
+                <option value="সীতাকুণ্ড">সীতাকুণ্ড</option>
+                <option value="ফৌজদারহাট">ফৌজদারহাট</option>
+                <option value="সিটি গেট">সিটি গেট</option>
+                <option value="আগ্রাবাদ">আগ্রাবাদ</option>
+              </select>
+            </div>
+            <div>
+              <label for="pSalary" class="block text-xs font-semibold text-slate-700 mb-1">বাজেট / বেতন (টাকা/মাস) *</label>
+              <input type="text" id="pSalary" required placeholder="যেমন: ৪,০০০" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label for="pSubjects" class="block text-xs font-semibold text-slate-700 mb-1">কোন বিষয় পড়াতে হবে *</label>
+            <input type="text" id="pSubjects" required placeholder="যেমন: গণিত, পদার্থবিজ্ঞান, ইংরেজি" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label for="pNote" class="block text-xs font-semibold text-slate-700 mb-1">বিস্তারিত (সপ্তাহে কয়দিন, সময় ইত্যাদি)</label>
+            <textarea id="pNote" rows="2" placeholder="যেমন: সপ্তাহে ৪ দিন, বিকাল ৪টা থেকে ৫টা।" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition">পোস্ট পাবলিশ করুন</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- VIEW 4: TEACHER SECTION -->
+    <section id="teacherView" class="hidden fade-in space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900">শিক্ষক ড্যাশবোর্ড</h2>
+          <p class="text-sm text-slate-500">নিবন্ধন করুন অথবা শিক্ষার্থীদের টিউশন পোস্টে যোগাযোগ করুন</p>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" id="tabTeacherReg" class="px-4 py-2 text-xs font-semibold rounded-xl bg-emerald-600 text-white transition">শিক্ষক নিবন্ধন</button>
+          <button type="button" id="tabTuitionPosts" class="px-4 py-2 text-xs font-semibold rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition">টিউশন পোস্ট (<span id="postsCountBadge">0</span>)</button>
+        </div>
+      </div>
+
+      <!-- Registration Form -->
+      <form id="teacherForm" class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4 max-w-3xl">
+        <div class="bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5 text-xs text-amber-800">
+          সাবমিট করার পর আপনার আবেদনটি <strong>অ্যাডমিন প্যানেলে</strong> অনুমোদনের (Approve) জন্য যাবে। অনুমোদন পেলেই মূল তালিকায় দেখাবে।
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label for="tName" class="block text-xs font-semibold text-slate-700 mb-1">আপনার নাম *</label>
+            <input type="text" id="tName" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label for="tPhone" class="block text-xs font-semibold text-slate-700 mb-1">মোবাইল নম্বর *</label>
+            <input type="tel" id="tPhone" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm brand-en" />
+          </div>
+          <div>
+            <label for="tGender" class="block text-xs font-semibold text-slate-700 mb-1">জেন্ডার *</label>
+            <select id="tGender" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+              <option value="পুরুষ">পুরুষ</option>
+              <option value="মহিলা">মহিলা</option>
+            </select>
+          </div>
+          <div>
+            <label for="tMode" class="block text-xs font-semibold text-slate-700 mb-1">পড়ানোর মাধ্যম *</label>
+            <select id="tMode" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+              <option value="বাসায়">বাসায়</option>
+              <option value="অনলাইন">অনলাইন</option>
+              <option value="উভয়">বাসায় ও অনলাইন উভয়ই</option>
+            </select>
+          </div>
+          <div>
+            <label for="tQualLevel" class="block text-xs font-semibold text-slate-700 mb-1">যোগ্যতার ধরন *</label>
+            <select id="tQualLevel" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+              <option value="কলেজ">কলেজ ছাত্র/ছাত্রী</option>
+              <option value="বিশ্ববিদ্যালয়" selected>বিশ্ববিদ্যালয় ছাত্র/ছাত্রী</option>
+              <option value="স্নাতক/মাস্টার্স">স্নাতক / মাস্টার্স</option>
+              <option value="অভিজ্ঞ শিক্ষক">অভিজ্ঞ পেশাদার শিক্ষক</option>
+            </select>
+          </div>
+          <div>
+            <label for="tInstitution" class="block text-xs font-semibold text-slate-700 mb-1">প্রতিষ্ঠান ও বিভাগ *</label>
+            <input type="text" id="tInstitution" required placeholder="যেমন: চবি, পদার্থবিজ্ঞান (৩য় বর্ষ)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label for="tGroup" class="block text-xs font-semibold text-slate-700 mb-1">কোন বিভাগ পড়াবেন *</label>
+            <select id="tGroup" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+              <option value="বিজ্ঞান">বিজ্ঞান</option>
+              <option value="মানবিক">মানবিক</option>
+              <option value="ব্যবসায় শিক্ষা">ব্যবসায় শিক্ষা</option>
+              <option value="সাধারণ">সাধারণ</option>
+            </select>
+          </div>
+          <div>
+            <label for="tArea" class="block text-xs font-semibold text-slate-700 mb-1">এলাকা *</label>
+            <select id="tArea" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+              <option value="ভাটিয়ারী">ভাটিয়ারী</option>
+              <option value="সীতাকুণ্ড">সীতাকুণ্ড</option>
+              <option value="ফৌজদারহাট">ফৌজদারহাট</option>
+              <option value="সিটি গেট">সিটি গেট</option>
+              <option value="আগ্রাবাদ">আগ্রাবাদ</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <span class="block text-xs font-semibold text-slate-700 mb-2">কোন কোন ক্লাস পড়াতে চান? *</span>
+          <div class="flex flex-wrap gap-2">
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs cursor-pointer"><input type="checkbox" name="tClasses" value="Class 1-5" /> ১ম-৫ম</label>
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs cursor-pointer"><input type="checkbox" name="tClasses" value="Class 6-8" checked /> ৬ষ্ঠ-৮ম</label>
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs cursor-pointer"><input type="checkbox" name="tClasses" value="SSC" checked /> এসএসসি</label>
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs cursor-pointer"><input type="checkbox" name="tClasses" value="HSC" /> এইচএসসি</label>
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs cursor-pointer"><input type="checkbox" name="tClasses" value="Admission" /> ভর্তি পরীক্ষা</label>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label for="tSubjects" class="block text-xs font-semibold text-slate-700 mb-1">পড়ানোর বিষয়সমূহ *</label>
+            <input type="text" id="tSubjects" required placeholder="যেমন: গণিত, পদার্থবিজ্ঞান, ইংরেজি" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label for="tSalary" class="block text-xs font-semibold text-slate-700 mb-1">সম্ভাব্য মাসিক বেতন (টাকা) *</label>
+            <input type="text" id="tSalary" required placeholder="যেমন: ৩,৫০০ - ৫,০০০" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+        </div>
+
+        <div>
+          <label for="tBio" class="block text-xs font-semibold text-slate-700 mb-1">সংক্ষিপ্ত অভিজ্ঞতা</label>
+          <textarea id="tBio" rows="2" placeholder="নিজের পড়ানোর অভিজ্ঞতা লিখুন..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition">
+          অনুমোদনের জন্য জমা দিন
+        </button>
+      </form>
+
+      <!-- Live Tuition Posts Board -->
+      <div id="tuitionPostsPanel" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- VIEW 5: ADMIN PANEL -->
+    <section id="adminView" class="hidden fade-in space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900">অ্যাডমিন কন্ট্রোল প্যানেল</h2>
+          <p class="text-sm text-slate-500">শিক্ষক অনুমোদন, ভেরিফিকেশন এবং রিপোর্ট পরিচালনা করুন</p>
+        </div>
+        <button type="button" id="adminRefreshBtn" class="self-start sm:self-auto px-4 py-2 text-xs font-semibold rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition">
+          ↻ ডাটা রিফ্রেশ করুন
+        </button>
+      </div>
+
+      <!-- Stats -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200">
+          <p class="text-xs text-slate-500">অনুমোদিত শিক্ষক</p>
+          <p id="statApproved" class="text-2xl font-bold text-emerald-600 mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200">
+          <p class="text-xs text-slate-500">অপেক্ষমাণ আবেদন</p>
+          <p id="statPending" class="text-2xl font-bold text-amber-600 mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200">
+          <p class="text-xs text-slate-500">টিউশন পোস্ট</p>
+          <p id="statPosts" class="text-2xl font-bold text-blue-600 mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200">
+          <p class="text-xs text-slate-500">রিপোর্টসমূহ</p>
+          <p id="statReports" class="text-2xl font-bold text-rose-600 mt-1">0</p>
+        </div>
+      </div>
+
+      <!-- Admin Tabs -->
+      <div class="flex flex-wrap gap-2">
+        <button type="button" id="adminTabPending" class="px-4 py-2 text-xs font-semibold rounded-xl bg-indigo-600 text-white">অপেক্ষমাণ আবেদন</button>
+        <button type="button" id="adminTabAll" class="px-4 py-2 text-xs font-semibold rounded-xl bg-white border border-slate-300 text-slate-700">সকল শিক্ষক</button>
+        <button type="button" id="adminTabReports" class="px-4 py-2 text-xs font-semibold rounded-xl bg-white border border-slate-300 text-slate-700">রিপোর্টসমূহ</button>
+      </div>
+
+      <div id="adminListContainer" class="space-y-3"></div>
+    </section>
+
+  </main>
+
+  <!-- Report Modal -->
+  <div id="reportModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-900">প্রোফাইল রিপোর্ট করুন</h3>
+        <button type="button" id="closeReportModal" class="text-slate-400 hover:text-slate-600 text-xl leading-none">&times;</button>
+      </div>
+      <p class="text-xs text-slate-600">রিপোর্ট করা হচ্ছে: <strong id="reportTargetName"></strong></p>
+      <form id="reportForm" class="space-y-3">
+        <div>
+          <label for="reportReason" class="block text-xs font-semibold text-slate-700 mb-1">কারণ নির্বাচন করুন</label>
+          <select id="reportReason" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+            <option value="ভুয়া তথ্য বা নম্বর">ভুয়া তথ্য বা নম্বর</option>
+            <option value="ফোনে সাড়া দিচ্ছেন না">ফোনে সাড়া দিচ্ছেন না</option>
+            <option value="অসদাচরণ">অসদাচরণ</option>
+            <option value="অন্যান্য">অন্যান্য</option>
+          </select>
+        </div>
+        <div>
+          <label for="reportNote" class="block text-xs font-semibold text-slate-700 mb-1">সংক্ষিপ্ত মন্তব্য</label>
+          <textarea id="reportNote" rows="2" placeholder="বিস্তারিত লিখুন..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" id="cancelReportBtn" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold">বাতিল</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">রিপোর্ট জমা দিন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg toast-enter max-w-[90vw] text-center"></div>
+
+  <!-- Footer -->
+  <footer class="py-4 text-center text-xs text-slate-500 border-t border-slate-200 bg-white/70">
+    <span class="brand-en font-semibold text-blue-700">Tuition</span> <span class="font-semibold text-emerald-600">লাগবে</span> — লাইভ ডাটাবেজ সংযুক্ত (Supabase)
+  </footer>
+
+  <script>
+    const ADMIN_PHONES = ['01610164236', '01829419176'];
+    const SUPABASE_URL = 'https://lshhcyflztwwnluhvpvo.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_F65sHycMHVQ7aHeWwKa3Jg_EVnipcSY';
+    let sb = null;
+    try {
+      if (window.supabase && window.supabase.createClient) {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      }
+    } catch (e) { sb = null; }
+    const K_USER = 'tl_v2_user';
+    const K_TEACHERS = 'tl_v2_teachers';
+    const K_POSTS = 'tl_v2_posts';
+    const K_REPORTS = 'tl_v2_reports';
+    const K_SAVED = 'tl_v2_saved';
+
+    const DEFAULT_TEACHERS = [
+      {
+        id: 't1', status: 'approved', verified: true, gender: 'পুরুষ', mode: 'উভয়',
+        name: 'মো. তানভীর আহমেদ', phone: '01711223344', qualLevel: 'বিশ্ববিদ্যালয়',
+        institution: 'চট্টগ্রাম বিশ্ববিদ্যালয় (পদার্থবিজ্ঞান)', group: 'বিজ্ঞান',
+        classes: ['SSC', 'HSC', 'Admission'], subjects: 'পদার্থবিজ্ঞান, উচ্চতর গণিত, রসায়ন',
+        area: 'ভাটিয়ারী', salary: '৪,৫০০ - ৬,০০০', experience: '৪ বছরের অভিজ্ঞতা',
+        rating: 4.9, bio: 'সহজ ও প্র্যাকটিক্যাল পদ্ধতিতে বিজ্ঞান বিভাগের জটিল বিষয়গুলো বুঝিয়ে পড়াই।'
+      },
+      {
+        id: 't2', status: 'approved', verified: true, gender: 'মহিলা', mode: 'বাসায়',
+        name: 'নুসরাত জাহান মিম', phone: '01819334455', qualLevel: 'স্নাতক/মাস্টার্স',
+        institution: 'চট্টগ্রাম কলেজ (ইংরেজি, অনার্স)', group: 'সাধারণ',
+        classes: ['Class 1-5', 'Class 6-8', 'SSC'], subjects: 'ইংরেজি, বাংলা, সাধারণ গণিত',
+        area: 'ভাটিয়ারী', salary: '৩,০০০ - ৪,৫০০', experience: '৩ বছরের অভিজ্ঞতা',
+        rating: 4.8, bio: 'স্কুল শিক্ষার্থীদের বেসিক মজবুত করা এবং নিয়মিত মডেল টেস্ট নিই।'
+      },
+      {
+        id: 't3', status: 'approved', verified: false, gender: 'পুরুষ', mode: 'উভয়',
+        name: 'সাইফুল ইসলাম সজীব', phone: '01912556677', qualLevel: 'বিশ্ববিদ্যালয়',
+        institution: 'আইআইইউসি (কম্পিউটার সায়েন্স)', group: 'বিজ্ঞান',
+        classes: ['Class 6-8', 'SSC', 'HSC'], subjects: 'আইসিটি (ICT), গণিত, পদার্থবিজ্ঞান',
+        area: 'ফৌজদারহাট', salary: '৪,০০০ - ৫,৫০০', experience: '২ বছরের অভিজ্ঞতা',
+        rating: 4.6, bio: 'ICT ও গণিতে দুর্বল শিক্ষার্থীদের জন্য আলাদা কেয়ার ও নোট প্রদান করি।'
+      },
+      {
+        id: 't4', status: 'approved', verified: true, gender: 'মহিলা', mode: 'অনলাইন',
+        name: 'ফারজানা আক্তার', phone: '01611778899', qualLevel: 'অভিজ্ঞ শিক্ষক',
+        institution: 'হিসাববিজ্ঞান বিভাগ (মাস্টার্স)', group: 'ব্যবসায় শিক্ষা',
+        classes: ['SSC', 'HSC'], subjects: 'হিসাববিজ্ঞান, ফিন্যান্স, ব্যবসায় উদ্যোগ',
+        area: 'সিটি গেট', salary: '৪,০০০ - ৫,০০০', experience: '৬ বছরের অভিজ্ঞতা',
+        rating: 4.9, bio: 'এসএসসি ও এইচএসসি ব্যবসায় শিক্ষা বিভাগের বোর্ড পরীক্ষার বিশেষ প্রস্তুতি।'
+      },
+      {
+        id: 't5', status: 'pending', verified: false, gender: 'পুরুষ', mode: 'বাসায়',
+        name: 'কামরুল হাসান', phone: '01755889900', qualLevel: 'কলেজ',
+        institution: 'সীতাকুণ্ড সরকারি কলেজ (মানবিক)', group: 'মানবিক',
+        classes: ['Class 1-5', 'Class 6-8', 'SSC'], subjects: 'ইতিহাস, পৌরনীতি, ভূগোল, বাংলা',
+        area: 'সীতাকুণ্ড', salary: '২,৫০০ - ৩,৫০০', experience: '১.৫ বছরের অভিজ্ঞতা',
+        rating: 0, bio: 'ধৈর্য সহকারে পড়াই এবং নিয়মিত পড়া আদায় করি।'
+      }
+    ];
+
+    const DEFAULT_POSTS = [
+      {
+        id: 'p1', authorName: 'মো. আরিফ (অভিভাবক)', authorPhone: '01700112233',
+        cls: 'SSC', group: 'বিজ্ঞান', area: 'ভাটিয়ারী', salary: '৪,৫০০',
+        subjects: 'গণিত, পদার্থবিজ্ঞান', note: 'সপ্তাহে ৪ দিন, বিকাল ৪টা-৫:৩০টা। অভিজ্ঞ শিক্ষক প্রয়োজন।'
+      },
+      {
+        id: 'p2', authorName: 'শামীমা আক্তার', authorPhone: '01800445566',
+        cls: 'Class 6-8', group: 'সাধারণ', area: 'ফৌজদারহাট', salary: '৩,০০০',
+        subjects: 'ইংরেজি, গণিত', note: 'মহিলা শিক্ষিকা হলে ভালো হয়। সপ্তাহে ৩ দিন।'
+      }
+    ];
+
+    const CLASS_LABELS = { 'Class 1-5': '১ম-৫ম', 'Class 6-8': '৬ষ্ঠ-৮ম', 'SSC': 'এসএসসি', 'HSC': 'এইচএসসি', 'Admission': 'ভর্তি পরীক্ষা' };
+
+    let currentUser = null;
+    let pendingUser = null;
+    let demoOtp = '1234';
+    let teachers = [];
+    let posts = [];
+    let reports = [];
+    let savedIds = [];
+    let showSavedOnly = false;
+    let reportTargetId = null;
+    let adminTab = 'pending';
+
+    function lsGet(k, fallback) {
+      try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; }
+    }
+    function lsSet(k, v) {
+      try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+    }
+
+    async function syncFromSupabase() {
+      if (!sb) return;
+      try {
+        const [tRes, pRes, rRes] = await Promise.all([
+          sb.from('teachers').select('*').order('created_at', { ascending: false }),
+          sb.from('tuition_posts').select('*').order('created_at', { ascending: false }),
+          sb.from('reports').select('*').order('created_at', { ascending: false })
+        ]);
+        if (tRes.data && !tRes.error && tRes.data.length > 0) {
+          teachers = tRes.data.map(row => ({
+            id: row.id,
+            status: row.status || 'pending',
+            verified: !!row.verified,
+            name: row.name,
+            phone: row.phone,
+            gender: row.gender || 'পুরুষ',
+            mode: row.mode || 'বাসায়',
+            qualLevel: row.qual_level || 'বিশ্ববিদ্যালয়',
+            institution: row.institution || '',
+            group: row.group_name || 'সাধারণ',
+            classes: Array.isArray(row.classes) ? row.classes : [],
+            subjects: row.subjects || '',
+            area: row.area || 'ভাটিয়ারী',
+            salary: row.salary || '',
+            experience: row.experience || 'নতুন আবেদন',
+            rating: row.rating || 0,
+            bio: row.bio || ''
+          }));
+          lsSet(K_TEACHERS, teachers);
+        }
+        if (pRes.data && !pRes.error) {
+          posts = pRes.data.map(row => ({
+            id: row.id,
+            authorName: row.author_name || 'অভিভাবক',
+            authorPhone: row.author_phone || '',
+            cls: row.cls || 'SSC',
+            group: row.group_name || 'বিজ্ঞান',
+            area: row.area || 'ভাটিয়ারী',
+            salary: row.salary || '',
+            subjects: row.subjects || '',
+            note: row.note || ''
+          }));
+          lsSet(K_POSTS, posts);
+        }
+        if (rRes.data && !rRes.error) {
+          reports = rRes.data.map(row => ({
+            id: row.id,
+            targetId: row.target_id,
+            targetName: row.target_name || '',
+            reason: row.reason || '',
+            note: row.note || '',
+            by: row.reported_by || 'ইউজার'
+          }));
+          lsSet(K_REPORTS, reports);
+        }
+        updateBadges();
+        if (!document.getElementById('studentView').classList.contains('hidden')) renderTeachers();
+        if (!document.getElementById('teacherView').classList.contains('hidden')) renderTuitionPosts();
+        if (!document.getElementById('adminView').classList.contains('hidden')) renderAdmin();
+      } catch (err) {
+        console.warn('Supabase sync skipped:', err);
+      }
+    }
+
+    function loadAll() {
+      currentUser = lsGet(K_USER, null);
+      teachers = lsGet(K_TEACHERS, DEFAULT_TEACHERS);
+      posts = lsGet(K_POSTS, DEFAULT_POSTS);
+      reports = lsGet(K_REPORTS, []);
+      savedIds = lsGet(K_SAVED, []);
+      syncFromSupabase();
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    function updateBadges() {
+      const pendingCount = teachers.filter(t => t.status === 'pending').length;
+      const navBadge = document.getElementById('navPendingBadge');
+      if (pendingCount > 0) {
+        navBadge.textContent = pendingCount;
+        navBadge.classList.remove('hidden');
+      } else {
+        navBadge.classList.add('hidden');
+      }
+      document.getElementById('savedCountBadge').textContent = savedIds.length;
+      document.getElementById('postsCountBadge').textContent = posts.length;
+    }
+
+    function isAdmin() {
+      return !!(currentUser && ADMIN_PHONES.includes(currentUser.phone));
+    }
+
+    function showView(id) {
+      if (id === 'adminView' && !isAdmin()) {
+        toast('অ্যাডমিন প্যানেল শুধুমাত্র নির্ধারিত অ্যাডমিনদের জন্য।');
+        id = currentUser ? 'roleView' : 'loginView';
+      }
+      ['loginView', 'roleView', 'studentView', 'teacherView', 'adminView'].forEach(v => {
+        document.getElementById(v).classList.add('hidden');
+      });
+      document.getElementById(id).classList.remove('hidden');
+      const nav = document.getElementById('navUserControls');
+      const navAdmin = document.getElementById('navAdminBtn');
+      const chooseAdmin = document.getElementById('chooseAdminBtn');
+      const roleGrid = document.getElementById('roleGrid');
+      const adminOk = isAdmin();
+
+      if (adminOk) {
+        navAdmin.classList.remove('hidden');
+        chooseAdmin.classList.remove('hidden');
+        roleGrid.classList.remove('sm:grid-cols-2');
+        roleGrid.classList.add('sm:grid-cols-3');
+      } else {
+        navAdmin.classList.add('hidden');
+        chooseAdmin.classList.add('hidden');
+        roleGrid.classList.remove('sm:grid-cols-3');
+        roleGrid.classList.add('sm:grid-cols-2');
+      }
+
+      if (currentUser && id !== 'loginView') {
+        nav.classList.remove('hidden');
+        document.getElementById('navUserName').textContent = currentUser.name;
+        document.getElementById('navUserPhone').textContent = currentUser.phone;
+        document.getElementById('greetingName').textContent = currentUser.name;
+      } else {
+        nav.classList.add('hidden');
+      }
+      updateBadges();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => toast(`কপি হয়েছে: ${text}`)).catch(() => fallbackCopy(text));
+      } else fallbackCopy(text);
+    }
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); toast(`কপি হয়েছে: ${text}`); } catch (e) { toast(text); }
+      document.body.removeChild(ta);
+    }
+
+    function getInitials(name) {
+      const p = name.trim().split(/\s+/);
+      return p.length === 1 ? p[0].slice(0, 2) : p[0][0] + p[p.length - 1][0];
+    }
+
+    // --- STUDENT VIEW ---
+    function setStudentTab(tab) {
+      const bList = document.getElementById('tabFindTeachers');
+      const bPost = document.getElementById('tabPostRequest');
+      const bSave = document.getElementById('tabSavedTeachers');
+      [bList, bPost, bSave].forEach(b => b.className = 'px-4 py-2 text-xs font-semibold rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition');
+
+      if (tab === 'post') {
+        bPost.className = 'px-4 py-2 text-xs font-semibold rounded-xl bg-blue-600 text-white transition';
+        document.getElementById('studentListPanel').classList.add('hidden');
+        document.getElementById('studentPostPanel').classList.remove('hidden');
+      } else {
+        showSavedOnly = (tab === 'saved');
+        (showSavedOnly ? bSave : bList).className = 'px-4 py-2 text-xs font-semibold rounded-xl bg-blue-600 text-white transition';
+        document.getElementById('studentListPanel').classList.remove('hidden');
+        document.getElementById('studentPostPanel').classList.add('hidden');
+        renderTeachers();
+      }
+    }
+
+    function renderTeachers() {
+      const fc = document.getElementById('filterClass').value;
+      const fg = document.getElementById('filterGroup').value;
+      const fq = document.getElementById('filterQual').value;
+      const fa = document.getElementById('filterArea').value;
+      const fgen = document.getElementById('filterGender').value;
+      const fm = document.getElementById('filterMode').value;
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+
+      const list = teachers.filter(t => {
+        if (t.status !== 'approved') return false;
+        if (showSavedOnly && !savedIds.includes(t.id)) return false;
+        if (fc !== 'all' && !t.classes.includes(fc)) return false;
+        if (fg !== 'all' && t.group !== fg && t.group !== 'সাধারণ') return false;
+        if (fq !== 'all' && t.qualLevel !== fq) return false;
+        if (fa !== 'all' && t.area !== fa) return false;
+        if (fgen !== 'all' && t.gender !== fgen) return false;
+        if (fm !== 'all' && t.mode !== fm && t.mode !== 'উভয়') return false;
+        if (q && !`${t.name} ${t.subjects} ${t.institution} ${t.area} ${t.bio || ''}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      document.getElementById('resultCount').textContent = list.length;
+      const grid = document.getElementById('teacherGrid');
+      const empty = document.getElementById('emptyState');
+
+      if (!list.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = list.map(t => {
+        const isSaved = savedIds.includes(t.id);
+        const classTags = t.classes.map(c => `<span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 text-[11px] font-medium">${CLASS_LABELS[c] || c}</span>`).join('');
+        const waNum = '88' + t.phone.replace(/^0/, '0');
+
+        return `
+          <article class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-3">
+            <div class="space-y-3">
+              <div class="flex items-start gap-3">
+                <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white font-bold text-base flex items-center justify-center shrink-0">
+                  ${getInitials(t.name)}
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <h3 class="text-base font-bold text-slate-900">${t.name}</h3>
+                    ${t.verified ? `<span class="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">✓ ভেরিফায়েড</span>` : ''}
+                  </div>
+                  <p class="text-xs text-slate-600">${t.institution}</p>
+                  <p class="text-[11px] text-slate-500 mt-0.5">${t.area} • ${t.gender} • ${t.mode} • ${t.experience || 'নতুন শিক্ষক'}</p>
+                </div>
+                <button type="button" data-save-id="${t.id}" title="সেভ করুন" class="save-btn p-2 rounded-lg border ${isSaved ? 'bg-amber-50 border-amber-300 text-amber-600' : 'bg-slate-50 border-slate-200 text-slate-400 hover:text-slate-600'}">
+                  ${isSaved ? '★' : '☆'}
+                </button>
+              </div>
+
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-medium">${t.qualLevel}</span>
+                <span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[11px] font-medium">${t.group}</span>
+                ${classTags}
+              </div>
+
+              <div class="text-xs text-slate-700 bg-slate-50 rounded-xl p-3 space-y-1">
+                <p><span class="font-semibold">বিষয়:</span> ${t.subjects}</p>
+                <p><span class="font-semibold">বেতন:</span> ${t.salary} টাকা/মাস ${t.rating ? `• <span class="text-amber-600 font-semibold">★ ${t.rating}</span>` : ''}</p>
+                ${t.bio ? `<p class="text-slate-600 pt-0.5">${t.bio}</p>` : ''}
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 pt-1">
+              <a href="tel:${t.phone}" class="flex-1 text-center py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition">কল করুন</a>
+              <a href="https://wa.me/${waNum}" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">WhatsApp</a>
+              <button type="button" data-copy-phone="${t.phone}" class="copy-btn px-2.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold brand-en">কপি</button>
+              <button type="button" data-report-id="${t.id}" data-report-name="${t.name}" class="report-btn px-2.5 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold">রিপোর্ট</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.save-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-save-id');
+          if (savedIds.includes(id)) {
+            savedIds = savedIds.filter(x => x !== id);
+            toast('সেভ লিস্ট থেকে সরানো হয়েছে।');
+          } else {
+            savedIds.push(id);
+            toast('প্রোফাইলটি সেভ করা হয়েছে!');
+          }
+          lsSet(K_SAVED, savedIds);
+          updateBadges();
+          renderTeachers();
+        });
+      });
+
+      grid.querySelectorAll('.copy-btn').forEach(btn => {
+        btn.addEventListener('click', () => copyText(btn.getAttribute('data-copy-phone')));
+      });
+
+      grid.querySelectorAll('.report-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          reportTargetId = btn.getAttribute('data-report-id');
+          document.getElementById('reportTargetName').textContent = btn.getAttribute('data-report-name');
+          document.getElementById('reportModal').classList.remove('hidden');
+        });
+      });
+    }
+
+    function resetFilters() {
+      ['filterClass', 'filterGroup', 'filterQual', 'filterArea', 'filterGender', 'filterMode'].forEach(id => {
+        document.getElementById(id).value = 'all';
+      });
+      document.getElementById('searchInput').value = '';
+      renderTeachers();
+    }
+
+    // --- TEACHER VIEW ---
+    function setTeacherTab(tab) {
+      const bReg = document.getElementById('tabTeacherReg');
+      const bPosts = document.getElementById('tabTuitionPosts');
+      if (tab === 'posts') {
+        bPosts.className = 'px-4 py-2 text-xs font-semibold rounded-xl bg-emerald-600 text-white transition';
+        bReg.className = 'px-4 py-2 text-xs font-semibold rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition';
+        document.getElementById('teacherForm').classList.add('hidden');
+        document.getElementById('tuitionPostsPanel').classList.remove('hidden');
+        renderTuitionPosts();
+      } else {
+        bReg.className = 'px-4 py-2 text-xs font-semibold rounded-xl bg-emerald-600 text-white transition';
+        bPosts.className = 'px-4 py-2 text-xs font-semibold rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition';
+        document.getElementById('teacherForm').classList.remove('hidden');
+        document.getElementById('tuitionPostsPanel').classList.add('hidden');
+      }
+    }
+
+    function renderTuitionPosts() {
+      const el = document.getElementById('tuitionPostsPanel');
+      if (!posts.length) {
+        el.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">এখনো কোনো টিউশন পোস্ট নেই।</div>`;
+        return;
+      }
+      el.innerHTML = posts.map(p => `
+        <article class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h4 class="font-bold text-slate-900">${CLASS_LABELS[p.cls] || p.cls} — ${p.subjects}</h4>
+              <p class="text-xs text-slate-500">${p.group} • ${p.area} • পোস্টদাতা: ${p.authorName}</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold shrink-0">${p.salary} টাকা</span>
+          </div>
+          ${p.note ? `<p class="text-xs text-slate-600 bg-slate-50 rounded-xl p-2.5">${p.note}</p>` : ''}
+          <div class="flex gap-2 pt-1">
+            <a href="tel:${p.authorPhone}" class="flex-1 text-center py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">অভিভাবককে কল করুন</a>
+            <button type="button" data-copy-phone="${p.authorPhone}" class="post-copy-btn px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold brand-en">${p.authorPhone}</button>
+          </div>
+        </article>
+      `).join('');
+      el.querySelectorAll('.post-copy-btn').forEach(b => b.addEventListener('click', () => copyText(b.getAttribute('data-copy-phone'))));
+    }
+
+    // --- ADMIN VIEW ---
+    function setAdminTab(tab) {
+      adminTab = tab;
+      ['adminTabPending', 'adminTabAll', 'adminTabReports'].forEach(id => {
+        document.getElementById(id).className = 'px-4 py-2 text-xs font-semibold rounded-xl bg-white border border-slate-300 text-slate-700';
+      });
+      const activeMap = { pending: 'adminTabPending', all: 'adminTabAll', reports: 'adminTabReports' };
+      document.getElementById(activeMap[tab]).className = 'px-4 py-2 text-xs font-semibold rounded-xl bg-indigo-600 text-white';
+      renderAdmin();
+    }
+
+    function renderAdmin() {
+      document.getElementById('statApproved').textContent = teachers.filter(t => t.status === 'approved').length;
+      document.getElementById('statPending').textContent = teachers.filter(t => t.status === 'pending').length;
+      document.getElementById('statPosts').textContent = posts.length;
+      document.getElementById('statReports').textContent = reports.length;
+      updateBadges();
+
+      const c = document.getElementById('adminListContainer');
+
+      if (adminTab === 'pending') {
+        const list = teachers.filter(t => t.status === 'pending');
+        if (!list.length) {
+          c.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">কোনো অপেক্ষমাণ আবেদন নেই।</div>`;
+          return;
+        }
+        c.innerHTML = list.map(t => `
+          <div class="bg-white rounded-2xl p-4 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h4 class="font-bold text-slate-900">${t.name} <span class="text-xs font-medium text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full ml-1">অপেক্ষমাণ</span></h4>
+              <p class="text-xs text-slate-600">${t.institution} • ${t.area} • ${t.phone}</p>
+              <p class="text-xs text-slate-500">বিষয়: ${t.subjects} | বেতন: ${t.salary}</p>
+            </div>
+            <div class="flex gap-2 shrink-0">
+              <button type="button" data-approve="${t.id}" class="approve-btn px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Approve</button>
+              <button type="button" data-del="${t.id}" class="del-btn px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold">বাতিল</button>
+            </div>
+          </div>
+        `).join('');
+      } else if (adminTab === 'all') {
+        c.innerHTML = teachers.map(t => `
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h4 class="font-bold text-slate-900">${t.name} ${t.verified ? '<span class="text-[10px] bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded-full">✓ ভেরিফায়েড</span>' : ''}</h4>
+              <p class="text-xs text-slate-600">${t.institution} • ${t.area} • ${t.status}</p>
+            </div>
+            <div class="flex gap-2 shrink-0">
+              <button type="button" data-toggle-verify="${t.id}" class="verify-btn px-3 py-1.5 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-700 text-xs font-semibold">${t.verified ? 'আনভেরিফাই' : 'ভেরিফাই করুন'}</button>
+              <button type="button" data-del="${t.id}" class="del-btn px-3 py-1.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-semibold">ডিলিট</button>
+            </div>
+          </div>
+        `).join('');
+      } else {
+        if (!reports.length) {
+          c.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">কোনো রিপোর্ট নেই।</div>`;
+          return;
+        }
+        c.innerHTML = reports.map(r => `
+          <div class="bg-white rounded-2xl p-4 border border-rose-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h4 class="font-bold text-slate-900">${r.targetName} <span class="text-xs text-rose-600">(${r.reason})</span></h4>
+              <p class="text-xs text-slate-600">${r.note || 'কোনো মন্তব্য নেই'} • রিপোর্টকারী: ${r.by}</p>
+            </div>
+            <button type="button" data-resolve-report="${r.id}" class="resolve-btn px-3.5 py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold shrink-0">সমাধান হয়েছে</button>
+          </div>
+        `).join('');
+      }
+
+      c.querySelectorAll('.approve-btn').forEach(b => b.addEventListener('click', () => {
+        const t = teachers.find(x => x.id === b.getAttribute('data-approve'));
+        if (t) {
+          t.status = 'approved'; t.verified = true; lsSet(K_TEACHERS, teachers);
+          if (sb) sb.from('teachers').update({ status: 'approved', verified: true }).eq('id', t.id).then(() => {});
+          toast('শিক্ষক অনুমোদিত হয়েছে!'); renderAdmin();
+        }
+      }));
+      c.querySelectorAll('.verify-btn').forEach(b => b.addEventListener('click', () => {
+        const t = teachers.find(x => x.id === b.getAttribute('data-toggle-verify'));
+        if (t) {
+          t.verified = !t.verified; lsSet(K_TEACHERS, teachers);
+          if (sb) sb.from('teachers').update({ verified: t.verified }).eq('id', t.id).then(() => {});
+          renderAdmin();
+        }
+      }));
+      c.querySelectorAll('.del-btn').forEach(b => b.addEventListener('click', () => {
+        const id = b.getAttribute('data-del');
+        teachers = teachers.filter(x => x.id !== id);
+        lsSet(K_TEACHERS, teachers);
+        if (sb) sb.from('teachers').delete().eq('id', id).then(() => {});
+        toast('প্রোফাইল মুছে ফেলা হয়েছে।');
+        renderAdmin();
+      }));
+      c.querySelectorAll('.resolve-btn').forEach(b => b.addEventListener('click', () => {
+        const id = b.getAttribute('data-resolve-report');
+        reports = reports.filter(x => x.id !== id);
+        lsSet(K_REPORTS, reports);
+        if (sb) sb.from('reports').delete().eq('id', id).then(() => {});
+        toast('রিপোর্ট সমাধান হয়েছে।');
+        renderAdmin();
+      }));
+    }
+
+    // --- EVENT BINDINGS ---
+    document.getElementById('loginForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('loginName').value.trim();
+      const phone = document.getElementById('loginPhone').value.trim().replace(/[\s-]/g, '');
+      const err = document.getElementById('loginError');
+      if (name.length < 2) { err.textContent = 'দয়া করে সঠিক নাম লিখুন।'; err.classList.remove('hidden'); return; }
+      if (!/^01\d{9}$/.test(phone)) { err.textContent = '১১ ডিজিটের সঠিক বাংলাদেশি নম্বর দিন (যেমন: 017XXXXXXXX)।'; err.classList.remove('hidden'); return; }
+      err.classList.add('hidden');
+      pendingUser = { name, phone };
+      demoOtp = String(Math.floor(1000 + Math.random() * 9000));
+      document.getElementById('otpTargetPhone').textContent = phone;
+      document.getElementById('demoOtpHint').textContent = demoOtp;
+      document.getElementById('loginForm').classList.add('hidden');
+      document.getElementById('otpForm').classList.remove('hidden');
+      toast(`ডেমো OTP কোড: ${demoOtp}`);
+    });
+
+    document.getElementById('backToLoginBtn').addEventListener('click', () => {
+      document.getElementById('otpForm').classList.add('hidden');
+      document.getElementById('loginForm').classList.remove('hidden');
+    });
+
+    document.getElementById('otpForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const val = document.getElementById('otpInput').value.trim();
+      const err = document.getElementById('otpError');
+      if (val !== demoOtp) { err.textContent = 'ভুল OTP কোড! উপরে দেখানো কোডটি লিখুন।'; err.classList.remove('hidden'); return; }
+      err.classList.add('hidden');
+      currentUser = pendingUser;
+      lsSet(K_USER, currentUser);
+      document.getElementById('otpForm').reset();
+      document.getElementById('otpForm').classList.add('hidden');
+      document.getElementById('loginForm').classList.remove('hidden');
+      toast(`স্বাগতম, ${currentUser.name}!`);
+      showView('roleView');
+    });
+
+    document.getElementById('brandBtn').addEventListener('click', () => showView(currentUser ? 'roleView' : 'loginView'));
+    document.getElementById('navHomeBtn').addEventListener('click', () => showView('roleView'));
+    document.getElementById('navAdminBtn').addEventListener('click', () => { if (isAdmin()) { showView('adminView'); setAdminTab('pending'); syncFromSupabase(); } });
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      currentUser = null; lsSet(K_USER, null); document.getElementById('loginForm').reset(); showView('loginView'); toast('লগআউট হয়েছে।');
+    });
+
+    document.getElementById('chooseStudentBtn').addEventListener('click', () => { showView('studentView'); setStudentTab('list'); syncFromSupabase(); });
+    document.getElementById('chooseTeacherBtn').addEventListener('click', () => {
+      if (currentUser) {
+        document.getElementById('tName').value = currentUser.name;
+        document.getElementById('tPhone').value = currentUser.phone;
+      }
+      showView('teacherView'); setTeacherTab('reg');
+    });
+    document.getElementById('chooseAdminBtn').addEventListener('click', () => { if (isAdmin()) { showView('adminView'); setAdminTab('pending'); syncFromSupabase(); } });
+
+    document.getElementById('tabFindTeachers').addEventListener('click', () => setStudentTab('list'));
+    document.getElementById('tabPostRequest').addEventListener('click', () => setStudentTab('post'));
+    document.getElementById('tabSavedTeachers').addEventListener('click', () => setStudentTab('saved'));
+
+    ['filterClass', 'filterGroup', 'filterQual', 'filterArea', 'filterGender', 'filterMode'].forEach(id => {
+      document.getElementById(id).addEventListener('change', renderTeachers);
+    });
+    document.getElementById('searchInput').addEventListener('input', renderTeachers);
+    document.getElementById('resetFiltersBtn').addEventListener('click', resetFilters);
+    document.getElementById('emptyResetBtn').addEventListener('click', resetFilters);
+
+    document.getElementById('tuitionPostForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const newP = {
+        id: 'p_' + Date.now(),
+        authorName: currentUser ? currentUser.name : 'অভিভাবক',
+        authorPhone: currentUser ? currentUser.phone : '01700000000',
+        cls: document.getElementById('pClass').value,
+        group: document.getElementById('pGroup').value,
+        area: document.getElementById('pArea').value,
+        salary: document.getElementById('pSalary').value.trim(),
+        subjects: document.getElementById('pSubjects').value.trim(),
+        note: document.getElementById('pNote').value.trim()
+      };
+      posts.unshift(newP);
+      lsSet(K_POSTS, posts);
+      if (sb) {
+        sb.from('tuition_posts').insert([{
+          id: newP.id, author_name: newP.authorName, author_phone: newP.authorPhone,
+          cls: newP.cls, group_name: newP.group, area: newP.area,
+          salary: newP.salary, subjects: newP.subjects, note: newP.note
+        }]).then(() => {});
+      }
+      document.getElementById('tuitionPostForm').reset();
+      updateBadges();
+      toast('আপনার টিউশন পোস্টটি সফলভাবে যুক্ত হয়েছে!');
+      setStudentTab('list');
+    });
+
+    document.getElementById('tabTeacherReg').addEventListener('click', () => setTeacherTab('reg'));
+    document.getElementById('tabTuitionPosts').addEventListener('click', () => setTeacherTab('posts'));
+
+    document.getElementById('teacherForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const classes = Array.from(document.querySelectorAll('input[name="tClasses"]:checked')).map(cb => cb.value);
+      if (!classes.length) { toast('অন্তত একটি ক্লাস নির্বাচন করুন।'); return; }
+      const newT = {
+        id: 't_' + Date.now(), status: 'pending', verified: false,
+        name: document.getElementById('tName').value.trim(),
+        phone: document.getElementById('tPhone').value.trim(),
+        gender: document.getElementById('tGender').value,
+        mode: document.getElementById('tMode').value,
+        qualLevel: document.getElementById('tQualLevel').value,
+        institution: document.getElementById('tInstitution').value.trim(),
+        group: document.getElementById('tGroup').value,
+        area: document.getElementById('tArea').value,
+        classes,
+        subjects: document.getElementById('tSubjects').value.trim(),
+        salary: document.getElementById('tSalary').value.trim(),
+        experience: 'নতুন আবেদন',
+        rating: 0,
+        bio: document.getElementById('tBio').value.trim()
+      };
+      teachers.unshift(newT);
+      lsSet(K_TEACHERS, teachers);
+      if (sb) {
+        sb.from('teachers').insert([{
+          id: newT.id, status: newT.status, verified: newT.verified,
+          name: newT.name, phone: newT.phone, gender: newT.gender, mode: newT.mode,
+          qual_level: newT.qualLevel, institution: newT.institution,
+          group_name: newT.group, area: newT.area, classes: newT.classes,
+          subjects: newT.subjects, salary: newT.salary, experience: newT.experience,
+          rating: newT.rating, bio: newT.bio
+        }]).then(() => {});
+      }
+      document.getElementById('teacherForm').reset();
+      updateBadges();
+      toast('আবেদন জমা হয়েছে! অ্যাডমিন প্যানেল থেকে Approve করুন।');
+      showView('roleView');
+    });
+
+    document.getElementById('adminTabPending').addEventListener('click', () => setAdminTab('pending'));
+    document.getElementById('adminTabAll').addEventListener('click', () => setAdminTab('all'));
+    document.getElementById('adminTabReports').addEventListener('click', () => setAdminTab('reports'));
+    document.getElementById('adminRefreshBtn').addEventListener('click', async () => {
+      toast('Supabase থেকে নতুন ডাটা আনা হচ্ছে...');
+      await syncFromSupabase();
+      toast('ডাটা আপডেট হয়েছে!');
+    });
+
+    // Report Modal
+    function closeReport() { document.getElementById('reportModal').classList.add('hidden'); reportTargetId = null; }
+    document.getElementById('closeReportModal').addEventListener('click', closeReport);
+    document.getElementById('cancelReportBtn').addEventListener('click', closeReport);
+    document.getElementById('reportForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const newR = {
+        id: 'r_' + Date.now(),
+        targetId: reportTargetId,
+        targetName: document.getElementById('reportTargetName').textContent,
+        reason: document.getElementById('reportReason').value,
+        note: document.getElementById('reportNote').value.trim(),
+        by: currentUser ? currentUser.name : 'ইউজার'
+      };
+      reports.unshift(newR);
+      lsSet(K_REPORTS, reports);
+      if (sb) {
+        sb.from('reports').insert([{
+          id: newR.id, target_id: newR.targetId, target_name: newR.targetName,
+          reason: newR.reason, note: newR.note, reported_by: newR.by
+        }]).then(() => {});
+      }
+      document.getElementById('reportForm').reset();
+      closeReport();
+      toast('রিপোর্ট অ্যাডমিনের কাছে পাঠানো হয়েছে।');
+    });
+
+    // Register PWA Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      });
+    }
+
+    // Init
+    loadAll();
+    showView(currentUser ? 'roleView' : 'loginView');
+  </script>
+</body>
+</html>
